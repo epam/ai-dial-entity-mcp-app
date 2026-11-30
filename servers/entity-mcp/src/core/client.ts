@@ -15,10 +15,12 @@ export type CoreGetOptions = {
   timeoutMs?: number;
 };
 
+export const NOT_FOUND_MESSAGE = 'Entity not found.';
+
 const MESSAGES: Record<number, string> = {
   401: 'Your session has expired. Sign in again and retry.',
   403: "You don't have access to this entity.",
-  404: 'That entity no longer exists.',
+  404: NOT_FOUND_MESSAGE,
 };
 
 export const FALLBACK_MESSAGE = 'Could not load this entity from DIAL.';
