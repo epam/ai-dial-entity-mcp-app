@@ -1,5 +1,5 @@
 import { logger } from '../telemetry/logger.ts';
-import { CoreError } from '../core/client.ts';
+import { CoreError, NOT_FOUND_MESSAGE } from '../core/client.ts';
 import { MatchRank, rankMatch } from './match.ts';
 import { ownerBucket, PUBLIC_BUCKET } from './ownership.ts';
 import { ENTITY_TYPES } from './registry.ts';
@@ -99,7 +99,7 @@ export const resolveById = async (
       firstNotFound ??= error;
     }
   }
-  throw firstNotFound ?? new CoreError(404, 'That entity no longer exists.');
+  throw firstNotFound ?? new CoreError(404, NOT_FOUND_MESSAGE);
 };
 
 const displayName = (candidate: Candidate): string =>

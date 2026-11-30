@@ -105,3 +105,10 @@ describe('ported routing cases', () => {
     }
   });
 });
+
+describe('InvalidEntityId user message', () => {
+  test('is the plain not-found text, without id formats', () => {
+    const error = new InvalidEntityId('id must not be empty');
+    expect(error.userMessage).toBe('Entity not found.');
+  });
+});

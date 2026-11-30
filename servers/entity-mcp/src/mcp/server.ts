@@ -9,6 +9,7 @@ import type { ServerConfig } from '../config.ts';
 import {
   CoreError,
   FALLBACK_MESSAGE,
+  NOT_FOUND_MESSAGE,
   type CorrelationContext,
   type InboundCredential,
 } from '../core/client.ts';
@@ -60,7 +61,6 @@ const KIND_DESCRIPTION =
   'Optional entity type. Pass it when you know it; a bare id is otherwise tried as an agent, then as a toolset.';
 const FIND_KIND_DESCRIPTION =
   'Optional. Restricts the search to one entity type. Omit it unless the user said which type they mean.';
-const SHOW_USAGE_MESSAGE = `Provide the exact id of the entity. If you only have a name, call find_entities first.`;
 const FIND_USAGE_MESSAGE = 'Provide the entity name to search for.';
 
 /**
@@ -247,7 +247,7 @@ export const createMcpServer = (
       const trimmedId = id.trim();
       const startedAt = Date.now();
       if (!credential) return errorResult(NO_CREDENTIAL_MESSAGE);
-      if (!trimmedId) return errorResult(SHOW_USAGE_MESSAGE);
+      if (!trimmedId) return errorResult(NOT_FOUND_MESSAGE);
       const subject = `${kind ?? 'entity'} ${sanitizeForLog(trimmedId)}`;
       const ctx = ctxFor(credential);
       try {

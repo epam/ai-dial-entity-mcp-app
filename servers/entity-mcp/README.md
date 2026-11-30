@@ -91,7 +91,9 @@ It exposes:
   first. It reads everything from DIAL Core as the caller, maps it onto the
   card payload contract (`@epam/ai-dial-entity-contract`), and returns it as
   `structuredContent`. On a Core error, a malformed id, or an entity without a
-  usable name, it returns an `isError` result instead of an invalid payload. An
+  usable name, it returns an `isError` result instead of an invalid payload. A
+  malformed, empty or unknown id all show the same user text, `Entity not found.`
+  (the reason for a malformed id stays in the server log). An
   agent or toolset with no description gets the card text
   `No description provided.`
 - **Resource** `ui://entity-card/index.html` — the built entity card, served
@@ -481,7 +483,7 @@ callers.
 - No page cap on list calls: a list follows its pages to the end.
 - `/v1/deployment-names` can list entries the caller cannot read (394 names
   against 385 agents in the full list in one measurement). An exact match on
-  such an entry ends in "no longer exists" or "no access" on the detail fetch.
+  such an entry ends in "Entity not found." or "no access" on the detail fetch.
 - When a type was not searched in full, `find_entities` says so under the match
   list and softens its next step, so the model checks with the user before
   showing a card.
