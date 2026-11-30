@@ -95,7 +95,16 @@ It exposes:
   agent or toolset with no description gets the card text
   `No description provided.`
 - **Resource** `ui://entity-card/index.html` — the built entity card, served
-  as `text/html` (DIAL Core rejects `text/html;profile=mcp-app`).
+  as `text/html` (DIAL Core rejects `text/html;profile=mcp-app`), with a
+  one-line description.
+
+Both tools carry the annotations `readOnlyHint: true`, `destructiveHint: false`
+and `idempotentHint: true`. The server also sends MCP `instructions`: a short
+text on the two-step flow (a name goes to `find_entities`, an id to
+`show_entity_card`, a name is not an id) and on not repeating the card in text.
+A host may add it to the model's system prompt; the
+[agent system prompt](#agent-system-prompt) below is the same guidance for hosts
+that don't.
 
 `GET /health` returns `ok`.
 
