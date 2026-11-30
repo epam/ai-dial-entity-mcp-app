@@ -33,6 +33,7 @@ in real hosts (see [its README](tools/test-mcp-server/README.md)).
 | Deploy the chat, sandbox, server, toolset and quick app | [`docs/deployment.md`](docs/deployment.md)                                                                                     |
 | Choose an authentication mode and set its flags         | [Authentication modes](servers/entity-mcp/README.md#authentication-modes)                                                      |
 | Configure the server: variables, tools, logging         | [`servers/entity-mcp/README.md`](servers/entity-mcp/README.md)                                                                 |
+| Add the toolset to an agent's system prompt             | [Agent system prompt](servers/entity-mcp/README.md#agent-system-prompt)                                                        |
 | Build or change the card UI                             | [`libs/mcp-app-kit/README.md`](libs/mcp-app-kit/README.md)                                                                     |
 | Check the server by hand                                | [`tools/mcp-probe/README.md`](tools/mcp-probe/README.md), [`tools/test-mcp-server/README.md`](tools/test-mcp-server/README.md) |
 

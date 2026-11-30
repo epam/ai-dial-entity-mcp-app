@@ -406,6 +406,32 @@ For `NONE` that is `authentication_type: none`, `forwardAuthToken: true` and
 `forwardAuthToken` is admin-only to set, so an admin must perform this
 registration — it cannot be done by the server owner alone.
 
+## Agent system prompt
+
+Optional. Add this to the system prompt of an agent that uses the toolset if it
+does not call the tools on its own, and merge it with your own routing rules as
+needed. The card is shown only when the toolset's credential forwarding is set
+up (see [Authentication modes](#authentication-modes)) and the host renders MCP
+Apps; otherwise the agent gets the card payload as plain JSON text.
+
+```
+## DIAL entities
+Two tools work with DIAL skills, agents, toolsets and prompts: `find_entities`
+searches by name and answers in text; `show_entity_card` displays a visual card
+of one entity in the chat. Use them when the user asks to show, open, find or
+look up such an entity.
+
+1. Name only: `find_entities` (pass `kind` only if the user said the type).
+   It needs a name and cannot list all entities; if there is none, ask for
+   one. It returns text, never a card. Follow the next step it gives.
+2. Exact id (from the user, a link, or `find_entities`): `show_entity_card`.
+   A name is not an id: never pass a name to it. Never invent an id. If
+   several entities match, ask the user which one.
+3. The card is shown by `show_entity_card` itself. Do not restate its name,
+   description, sections or links; add at most one short sentence.
+4. On error, tell the user the error text. Never imitate a card in text.
+```
+
 ## Known Core-side assumptions
 
 The id parsing in `src/entities/ids.ts` rejects literal path traversal (`..`,
