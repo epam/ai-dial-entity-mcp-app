@@ -29,7 +29,7 @@ const readSkill = (request: CoreRequest) =>
 const KNOWN_USER_MESSAGES = [
   'Your session has expired. Sign in again and retry.',
   "You don't have access to this entity.",
-  'That entity no longer exists.',
+  'Entity not found.',
   'Could not load this entity from DIAL.',
   'DIAL took too long to respond. Please try again.',
 ];

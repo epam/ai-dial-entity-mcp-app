@@ -219,9 +219,7 @@ describe('createMcpServer', () => {
       error: 'SECRET_CORE_BODY',
     });
     expect(result.isError).toBe(true);
-    expect(JSON.stringify(result.content)).toContain(
-      'That entity no longer exists.',
-    );
+    expect(JSON.stringify(result.content)).toContain('Entity not found.');
     expect(JSON.stringify(result.content)).not.toContain('SECRET_CORE_BODY');
   });
 
@@ -241,9 +239,7 @@ describe('createMcpServer', () => {
       error: 'SECRET_CORE_BODY',
     });
     expect(result.isError).toBe(true);
-    expect(JSON.stringify(result.content)).toContain(
-      'That entity no longer exists.',
-    );
+    expect(JSON.stringify(result.content)).toContain('Entity not found.');
     expect(JSON.stringify(result.content)).not.toContain('SECRET_CORE_BODY');
   });
 
@@ -697,8 +693,12 @@ describe('show_entity_card interface', () => {
     await close();
   });
 
-  test.each([[{ id: '' }], [{ id: '   ' }]])(
-    'rejects %j with the usage message and no Core request',
+  test.each([
+    [{ id: 'my-skill', kind: EntityKind.Skill }],
+    [{ id: 'skills/my-skill' }],
+    [{ id: 'skills/b/../x', kind: EntityKind.Skill }],
+  ])(
+    'shows only "Entity not found." for the malformed id %j, with no Core request',
     async (args) => {
       const spy = vi.spyOn(globalThis, 'fetch');
       const { client, close } = await connect();
@@ -707,7 +707,23 @@ describe('show_entity_card interface', () => {
         arguments: args,
       });
       expect(result.isError).toBe(true);
-      expect(textOf(result)).toContain('call find_entities first');
+      expect(textOf(result)).toBe('Entity not found.');
+      expect(spy).not.toHaveBeenCalled();
+      await close();
+    },
+  );
+
+  test.each([[{ id: '' }], [{ id: '   ' }]])(
+    'rejects %j with "Entity not found." and no Core request',
+    async (args) => {
+      const spy = vi.spyOn(globalThis, 'fetch');
+      const { client, close } = await connect();
+      const result = await client.callTool({
+        name: 'show_entity_card',
+        arguments: args,
+      });
+      expect(result.isError).toBe(true);
+      expect(textOf(result)).toBe('Entity not found.');
       expect(spy).not.toHaveBeenCalled();
       await close();
     },

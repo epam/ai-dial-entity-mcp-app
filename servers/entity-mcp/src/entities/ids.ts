@@ -1,3 +1,5 @@
+import { NOT_FOUND_MESSAGE } from '../core/client.ts';
+
 /**
  * Thrown when a caller-supplied entity id doesn't match the shape this server
  * expects. `message` is developer-facing and names the offending id, for
@@ -5,8 +7,7 @@
  * caller input.
  */
 export class InvalidEntityId extends Error {
-  readonly userMessage =
-    'This entity id is not in a form this tool understands. A full id looks like skills/{bucket}/{path}, prompts/{bucket}/{path} or toolsets/{bucket}/{path}; an agent id is a deployment id.';
+  readonly userMessage = NOT_FOUND_MESSAGE;
 }
 
 const hasTraversal = (value: string): boolean =>
