@@ -136,6 +136,9 @@ Create a quick app and select the toolset.
 - **`NONE`:** an admin must set `forward_auth_token: true` on the quick app, and
   the quick app must be published: a personal one cannot carry the flag.
 
+If an agent or quick app does not call the tools on its own, add the
+[recommended system prompt](../servers/entity-mcp/README.md#agent-system-prompt).
+
 ## 7. Check it works
 
 Ask the chat or the quick app about any DIAL entity (e.g. "give me info about
