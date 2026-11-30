@@ -46,7 +46,16 @@ const NO_CREDENTIAL_MESSAGE =
 const SHOW_TOOL_DESCRIPTION =
   'Shows the card of one DIAL entity (skill, agent, toolset or prompt), read by its exact id. Use it when you have the id: from the user, a link, another tool, or `find_entities`. It does not search and does not accept a name: if you only have a name, call `find_entities` first, and never make up an id. Pass `kind` when you know the entity type. The card is already shown to the user when this tool returns, so do not repeat its contents (name, description, sections, links) in your reply; at most add one short sentence.';
 const ID_DESCRIPTION =
-  "The exact entity id, for example `skills/{bucket}/{path}`, `prompts/{bucket}/{path}`, `toolsets/{bucket}/{path}` or an agent's deployment id. Copy it unchanged from its source; never construct one.";
+  "The exact entity id, for example `skills/{bucket}/{path}`, `prompts/{bucket}/{path}`, `toolsets/{bucket}/{path}` or an agent's deployment id. Copy it unchanged from its source; never construct one. A name is not an id: if you only have a name, call `find_entities` first.";
+const SERVER_INSTRUCTIONS =
+  "DIAL entity tools. `find_entities` searches skills, agents, toolsets and prompts by name and answers in text. `show_entity_card` shows the card of one entity by its exact id. When the user gives a name, call `find_entities` first and use the id from its result; a name is not an id. After `show_entity_card` the card is already on the user's screen: do not repeat its contents.";
+const RESOURCE_DESCRIPTION =
+  'The card of one DIAL entity (skill, agent, toolset or prompt), drawn by `show_entity_card`.';
+const READ_ONLY_ANNOTATIONS = {
+  readOnlyHint: true,
+  destructiveHint: false,
+  idempotentHint: true,
+};
 const KIND_DESCRIPTION =
   'Optional entity type. Pass it when you know it; a bare id is otherwise tried as an agent, then as a toolset.';
 const FIND_KIND_DESCRIPTION =
@@ -156,7 +165,10 @@ export const createMcpServer = (
   correlation: CorrelationContext,
   probe: McpProbe = createProbe(),
 ): McpServer => {
-  const server = new McpServer({ name: 'entity-mcp', version: '0.0.0' });
+  const server = new McpServer(
+    { name: 'entity-mcp', version: '0.0.0' },
+    { instructions: SERVER_INSTRUCTIONS },
+  );
 
   const tracked =
     <Args>(handler: (args: Args) => Promise<CallToolResult>) =>
@@ -180,6 +192,7 @@ export const createMcpServer = (
     {
       title: 'Find entities',
       description: FIND_TOOL_DESCRIPTION,
+      annotations: READ_ONLY_ANNOTATIONS,
       inputSchema: {
         name: z.string().describe(FIND_NAME_DESCRIPTION),
         kind: z.enum(EntityKind).optional().describe(FIND_KIND_DESCRIPTION),
@@ -223,6 +236,7 @@ export const createMcpServer = (
     {
       title: 'Show entity card',
       description: SHOW_TOOL_DESCRIPTION,
+      annotations: READ_ONLY_ANNOTATIONS,
       inputSchema: {
         id: z.string().describe(ID_DESCRIPTION),
         kind: z.enum(EntityKind).optional().describe(KIND_DESCRIPTION),
@@ -266,7 +280,7 @@ export const createMcpServer = (
     server,
     'Entity card',
     RESOURCE_URI,
-    { mimeType: RESOURCE_MIME_TYPE },
+    { mimeType: RESOURCE_MIME_TYPE, description: RESOURCE_DESCRIPTION },
     async () => ({
       contents: [
         { uri: RESOURCE_URI, mimeType: RESOURCE_MIME_TYPE, text: appHtml },

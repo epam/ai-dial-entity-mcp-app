@@ -622,6 +622,54 @@ describe('tool list', () => {
   });
 });
 
+describe('server and tool metadata', () => {
+  test('gives the server instructions on the two-step flow', async () => {
+    const { client, close } = await connect();
+    const instructions = client.getInstructions() ?? '';
+    expect(instructions).toContain('find_entities');
+    expect(instructions).toContain('show_entity_card');
+    expect(instructions).toContain('a name is not an id');
+    expect(instructions).toContain('do not repeat its contents');
+    await close();
+  });
+
+  test('marks both tools as read-only, idempotent and non-destructive', async () => {
+    const { client, close } = await connect();
+    const { tools } = await client.listTools();
+    for (const tool of tools) {
+      expect(tool.annotations).toMatchObject({
+        readOnlyHint: true,
+        destructiveHint: false,
+        idempotentHint: true,
+      });
+    }
+    await close();
+  });
+
+  test('describes the card resource', async () => {
+    const { client, close } = await connect();
+    const { resources } = await client.listResources();
+    const card = resources.find(
+      (resource) => resource.uri === 'ui://entity-card/index.html',
+    )!;
+    expect(card.description).toBeTruthy();
+    await close();
+  });
+
+  test('says in the id description that a name is not an id', async () => {
+    const { client, close } = await connect();
+    const { tools } = await client.listTools();
+    const show = tools.find((tool) => tool.name === 'show_entity_card')!;
+    const properties = show.inputSchema.properties as Record<
+      string,
+      { description?: string }
+    >;
+    expect(properties.id!.description).toContain('A name is not an id');
+    expect(properties.id!.description).toContain('find_entities');
+    await close();
+  });
+});
+
 describe('show_entity_card interface', () => {
   afterEach(() => vi.restoreAllMocks());
 
