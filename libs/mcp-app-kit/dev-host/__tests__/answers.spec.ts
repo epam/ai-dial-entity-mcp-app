@@ -43,6 +43,37 @@ describe('answerFor', () => {
     expect(answerFor(twice, { x: 1 }).structuredContent).toEqual({ n: 1 });
   });
 
+  it('matches an array or object argument by value', () => {
+    const fixture = {
+      __answers: [
+        { when: { ids: ['a', 'b'] }, result: { hit: 'array' } },
+        { when: { filter: { kind: 'x' } }, result: { hit: 'object' } },
+      ],
+    };
+    expect(answerFor(fixture, { ids: ['a', 'b'] }).structuredContent).toEqual({
+      hit: 'array',
+    });
+    expect(
+      answerFor(fixture, { filter: { kind: 'x' } }).structuredContent,
+    ).toEqual({ hit: 'object' });
+    expect(answerFor(fixture, { ids: ['a'] }).structuredContent).toEqual({});
+    expect(
+      answerFor(fixture, { ids: { 0: 'a', 1: 'b' } }).structuredContent,
+    ).toEqual({});
+  });
+
+  it('rejects an `__answers` entry without a `when` or a `result`, naming it', () => {
+    expect(() =>
+      answerFor({ __answers: [{ result: { n: 1 } }] }, { x: 1 }),
+    ).toThrow('__answers[0] needs a "when" object and a "result" object');
+    expect(() =>
+      answerFor(
+        { __answers: [{ when: { x: 1 }, result: {} }, { when: [] }] },
+        { x: 1 },
+      ),
+    ).toThrow('__answers[1]');
+  });
+
   it('gives a result that is already a tool result as it is', () => {
     expect(answerFor(FIXTURE, { path: 'bad.md' })).toEqual({
       isError: true,

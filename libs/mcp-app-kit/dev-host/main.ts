@@ -5,6 +5,8 @@ import {
   PostMessageTransport,
 } from '@modelcontextprotocol/ext-apps/app-bridge';
 import { answerFor, inputOf, withoutAnswers } from './answers';
+import { grantedDisplayMode } from './displayMode';
+import { containerDimensions, frameSize } from './frameSize';
 import { HOST_PRESETS, HostPresetId } from './presets';
 
 declare const __MCP_APP_URL__: string;
@@ -38,6 +40,44 @@ const addLog = (direction: string, message: unknown) => {
   log.prepend(item);
 };
 
+/**
+ * The size the iframe's content can fill in the stage: its content box less
+ * the iframe's own border, so a fullscreen frame neither overflows nor scrolls.
+ */
+const stageBox = () => {
+  const style = getComputedStyle(stage);
+  const frame = iframe ? getComputedStyle(iframe) : undefined;
+  const border = (a: string, b: string) =>
+    frame ? parseFloat(a) + parseFloat(b) : 0;
+  return {
+    width:
+      stage.clientWidth -
+      parseFloat(style.paddingLeft) -
+      parseFloat(style.paddingRight) -
+      border(frame?.borderLeftWidth ?? '0', frame?.borderRightWidth ?? '0'),
+    height:
+      stage.clientHeight -
+      parseFloat(style.paddingTop) -
+      parseFloat(style.paddingBottom) -
+      border(frame?.borderTopWidth ?? '0', frame?.borderBottomWidth ?? '0'),
+  };
+};
+
+const currentFrameSize = () =>
+  frameSize(
+    controls.displayMode.value as (typeof AVAILABLE_MODES)[number],
+    Number(controls.width.value),
+    stageBox(),
+  );
+
+const applyFrameSize = () => {
+  if (!iframe) return;
+  const size = currentFrameSize();
+  iframe.style.width = `${size.width}px`;
+  iframe.style.height = size.height === undefined ? '' : `${size.height}px`;
+  iframe.style.maxHeight = size.maxHeight ? `${size.maxHeight}px` : '';
+};
+
 const buildHostContext = (): McpUiHostContext => {
   const theme = controls.theme.value as 'light' | 'dark';
   const preset = HOST_PRESETS[controls.preset.value as HostPresetId];
@@ -47,10 +87,7 @@ const buildHostContext = (): McpUiHostContext => {
     availableDisplayModes: AVAILABLE_MODES,
     platform: 'web',
     locale: navigator.language,
-    containerDimensions: {
-      width: Number(controls.width.value),
-      maxHeight: 2000,
-    },
+    containerDimensions: containerDimensions(currentFrameSize()),
     styles: { variables: preset[theme] as McpUiStyles },
     ...(preset.styleExtensions && { styleExtensions: preset.styleExtensions }),
   };
@@ -60,6 +97,11 @@ const loadFixture = async (): Promise<unknown> => {
   const response = await fetch(
     `/__fixtures/${encodeURIComponent(controls.fixture.value)}`,
   );
+  if (!response.ok) {
+    throw new Error(
+      `fixture "${controls.fixture.value}" not found (${response.status})`,
+    );
+  }
   return response.json();
 };
 
@@ -85,11 +127,11 @@ const mount = async () => {
 
   const frame = document.createElement('iframe');
   frame.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms');
-  frame.style.width = `${controls.width.value}px`;
   stage.replaceChildren(frame);
   stage.dataset.theme = controls.theme.value;
   stage.dataset.displayMode = controls.displayMode.value;
   iframe = frame;
+  applyFrameSize();
 
   const transport = new PostMessageTransport(
     frame.contentWindow!,
@@ -118,17 +160,28 @@ const mount = async () => {
     return {};
   };
   next.addEventListener('sizechange', ({ height }) => {
-    if (typeof height === 'number' && iframe)
+    if (
+      typeof height === 'number' &&
+      iframe &&
+      currentFrameSize().height === undefined
+    ) {
       iframe.style.height = `${height}px`;
+    }
   });
   next.onrequestdisplaymode = async ({ mode }) => {
-    if (AVAILABLE_MODES.includes(mode)) {
-      controls.displayMode.value = mode;
+    const current = controls.displayMode
+      .value as (typeof AVAILABLE_MODES)[number];
+    const granted = grantedDisplayMode(
+      mode,
+      current,
+      AVAILABLE_MODES,
+      next.getAppCapabilities()?.availableDisplayModes,
+    );
+    if (granted !== current) {
+      controls.displayMode.value = granted;
       pushHostContext();
     }
-    return {
-      mode: controls.displayMode.value as (typeof AVAILABLE_MODES)[number],
-    };
+    return { mode: granted };
   };
   next.oncalltool = async (params) => {
     addLog('tool call answered from the fixture (whatever its name):', params);
@@ -141,7 +194,7 @@ const mount = async () => {
         content: [
           {
             type: 'text',
-            text: `The dev host could not load the fixture: ${String(error)}`,
+            text: `The dev host could not answer from the fixture: ${String(error)}`,
           },
         ],
       };
@@ -166,7 +219,7 @@ const mount = async () => {
 const pushHostContext = () => {
   stage.dataset.theme = controls.theme.value;
   stage.dataset.displayMode = controls.displayMode.value;
-  if (iframe) iframe.style.width = `${controls.width.value}px`;
+  applyFrameSize();
   bridge?.setHostContext(buildHostContext());
 };
 
@@ -209,6 +262,9 @@ const init = async () => {
     controls.displayMode,
     controls.width,
   ].forEach((el) => el.addEventListener('change', pushHostContext));
+  window.addEventListener('resize', () => {
+    if (controls.displayMode.value === 'fullscreen') pushHostContext();
+  });
   controls.source.addEventListener('change', () => void mount());
   $<HTMLButtonElement>('reload').addEventListener('click', () => void mount());
   $<HTMLButtonElement>('send').addEventListener(

@@ -123,7 +123,7 @@ const DIAL_TYPE: Tokens = {
 };
 
 const DIAL_FONTS: Tokens = {
-  '--font-sans': 'Inter, sans-serif',
+  '--font-sans': "'Inter Variable', 'Inter', sans-serif",
   '--font-mono': "ui-monospace, 'SFMono-Regular', 'Fira Code', monospace",
 };
 

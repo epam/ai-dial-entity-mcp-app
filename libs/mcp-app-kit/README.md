@@ -134,6 +134,16 @@ memo dependency.
 context, and `useOpenLink()` a function that asks the host to open a URL and
 rejects if the host refuses.
 
+`useCallTool()` returns `(name, args?) => Promise<unknown>`, a call to a tool of
+the app's own server through the host. A tool that fails still resolves, with
+`isError: true`, so run the result through `getToolError`; the promise rejects
+only when the request itself fails (the host has no handler for it).
+`useRequestDisplayMode()` returns `(mode) => Promise<mode>` and resolves with the
+mode the host applied. A host that declines answers with the current mode
+rather than an error, so compare the answer with the mode you asked for; it
+rejects only when the request itself fails. The mode must be one the app
+declared in `availableDisplayModes`.
+
 For tests, `createFakeMcpApp(initial)` from `/testing` gives a store with no
 transport: push states with `setSnapshot`, read `openedLinks`, and make the
 next `openLink` calls reject with `failOpenLink(times)`.
@@ -168,6 +178,9 @@ through the variables it sends; there is no host detection.
   - radii: `--radius-control` ← `--button-radius`, else `--border-radius-md`;
     small ← `--button-radius-small`, else `--border-radius-sm`;
     `--mcp-card-radius` ← `--border-radius-xl`.
+  - skeleton shimmer: `--skeleton-shimmer-color` ← `--color-background-primary` at 70%.
+    Only ui-kit's `SkeletonShimmer` reads it; without it the band is white at 70%,
+    which glows on a dark theme.
 - **Badge tones:** `.mcp-tone-info|success|warning|danger` re-point a filled
   `Badge`'s colour at the host's semantic tone (`BadgeColor.Blue` for info,
   `Green` for success, `Brown` for warning, `Red` for danger). Put the class on
@@ -262,13 +275,20 @@ protocol message; `ui/open-link` requests are highlighted and not navigated.
 Every control can also be set from the URL, by its id: `?theme=dark&fixture=closed.json&preset=dial&displayMode=fullscreen&width=720&delay=100&source=built`;
 `panel=0` hides the panel, for a screenshot. The app may ask for a display mode
 (`ui/request-display-mode`): the harness switches to it and resizes the stage.
+The harness grants a mode only if the app declared it in `availableDisplayModes`
+(otherwise it answers with the current mode, as a compliant host does), and
+sizes the iframe and the `containerDimensions` it reports from one rule per
+mode: the Width control inline, the whole stage in fullscreen, 360px wide in
+picture-in-picture.
 A `tools/call` from the app is answered from the loaded fixture. A fixture may
 carry `__answers`, a list of `{ "when": {…}, "result": {…} }`: the `result` of the
 first entry whose `when` keys all equal the call's arguments is the answer (a
 result with `content` is a whole tool result, for example an `isError` one; any
 other is structured content), and `__answers` is not sent to the app as the
 tool result. A call no entry matches gets the fixture itself, whatever the
-tool's name; a fixture that cannot be loaded answers with `isError`. A fixture
+tool's name; a fixture that cannot be loaded (or has a malformed `__answers`
+entry) answers with `isError`. A `when` key matches an array or object
+argument by value. A fixture
 may also carry `__input`, an object added to the arguments of the call that
 opened the app (which otherwise name only the fixture), for an app that reads
 its own call.
