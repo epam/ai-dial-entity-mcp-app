@@ -58,3 +58,19 @@ body {
   border: 1px dashed #999;
   height: 200px;
 }
+
+body.bare {
+  grid-template-columns: 1fr;
+}
+body.bare .panel {
+  display: none;
+}
+
+#stage[data-display-mode='fullscreen'] iframe {
+  width: 100% !important;
+  height: calc(100vh - 24px) !important;
+}
+#stage[data-display-mode='pip'] iframe {
+  width: 360px !important;
+  max-height: 480px;
+}

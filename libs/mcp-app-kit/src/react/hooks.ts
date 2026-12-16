@@ -8,6 +8,7 @@ import {
 import {
   type McpAppSnapshot,
   type McpAppStore,
+  type McpDisplayMode,
   McpAppPhase,
 } from '../core/types';
 import { McpAppContext } from './McpAppProvider';
@@ -46,6 +47,38 @@ export const useHostContext = (): McpUiHostContext | undefined =>
 export const useOpenLink = (): ((url: string) => Promise<void>) => {
   const store = useStore();
   return useCallback((url: string) => store.openLink(url), [store]);
+};
+
+/**
+ * Returns a function that asks the host to switch the display mode (for
+ * example to `fullscreen`); it resolves with the mode the host actually applied
+ * and rejects if the host refuses. The mode must be one the app declared in
+ * `availableDisplayModes`.
+ */
+export const useRequestDisplayMode = (): ((
+  mode: McpDisplayMode,
+) => Promise<McpDisplayMode>) => {
+  const store = useStore();
+  return useCallback(
+    (mode: McpDisplayMode) => store.requestDisplayMode(mode),
+    [store],
+  );
+};
+
+/**
+ * Returns a function that calls a tool of the app's own server through the
+ * host; it rejects if the host refuses.
+ */
+export const useCallTool = (): ((
+  name: string,
+  args?: Record<string, unknown>,
+) => Promise<unknown>) => {
+  const store = useStore();
+  return useCallback(
+    (name: string, args?: Record<string, unknown>) =>
+      store.callTool(name, args),
+    [store],
+  );
 };
 
 /**

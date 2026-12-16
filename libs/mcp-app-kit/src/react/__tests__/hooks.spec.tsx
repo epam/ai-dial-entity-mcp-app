@@ -9,6 +9,7 @@ import {
   useHostContext,
   useMcpApp,
   useOpenLink,
+  useRequestDisplayMode,
   useToolResult,
 } from '..';
 
@@ -130,6 +131,32 @@ describe('useOpenLink', () => {
       McpAppError,
     );
     expect(app.openedLinks).toEqual([]);
+  });
+});
+
+describe('useRequestDisplayMode', () => {
+  it('asks the store for the mode and resolves with the one the host granted', async () => {
+    const app = createFakeMcpApp();
+    const requestDisplayMode = vi.fn(async () => 'inline' as const);
+    app.requestDisplayMode = requestDisplayMode;
+    const { result } = renderHook(() => useRequestDisplayMode(), {
+      wrapper: withApp(app),
+    });
+    await expect(result.current('fullscreen')).resolves.toBe('inline');
+    expect(requestDisplayMode).toHaveBeenCalledWith('fullscreen');
+  });
+
+  it('rejects when the host refuses', async () => {
+    const app = createFakeMcpApp();
+    app.requestDisplayMode = async () => {
+      throw new McpAppError('Host refused the display mode');
+    };
+    const { result } = renderHook(() => useRequestDisplayMode(), {
+      wrapper: withApp(app),
+    });
+    await expect(result.current('fullscreen')).rejects.toBeInstanceOf(
+      McpAppError,
+    );
   });
 });
 

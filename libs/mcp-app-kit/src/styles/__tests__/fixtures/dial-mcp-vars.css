@@ -1,5 +1,5 @@
-/* Copy of ai-dial-chat apps/chat/src/styles/mcp-app-ui-vars.scss at b9e25dad6 (DIAL theme -> MCP variables, design D18). Test fixture for the round-trip test; refresh it when DIAL changes the mapping. */
-/* Defaults for MCP UI host-context CSS variables — see design.md D18 in openspec/changes/mcp-apps-support. */
+/* Copy of ai-dial-chat apps/chat/src/styles/mcp-app-ui-vars.scss at feb3488e1 (DIAL theme -> MCP variables, design D18). Test fixture for the round-trip test; refresh it when DIAL changes the mapping. */
+/* Defaults for MCP UI host-context CSS variables — see design.md D18 in openspec/changes/archive/2026-09-30-mcp-apps-support. */
 :root {
   /* Backgrounds */
   --color-background-primary: var(--bg-layer-raised, #fcfcfc);
@@ -38,16 +38,16 @@
   --color-border-disabled: var(--stroke-control-disable-primary, #848e9c);
 
   /* Focus rings */
-  --color-ring-primary: var(--stroke-focus-black, var(--stroke-focus, #161b2d));
+  --color-ring-primary: var(--stroke-focus, #161b2d);
   --color-ring-secondary: var(--stroke-accent-focus, #6785fb);
-  --color-ring-inverse: var(--stroke-focus-black, var(--stroke-focus, #161b2d));
+  --color-ring-inverse: var(--stroke-focus, #161b2d);
   --color-ring-info: var(--stroke-info, #1d4ed8);
   --color-ring-danger: var(--stroke-error, #ae2f2f);
   --color-ring-success: var(--stroke-success, #007274);
   --color-ring-warning: var(--stroke-warning, #eec840);
 
   /* Fonts — `--theme-font` is set in `styles.scss`; no mono token exists in this app */
-  --font-sans: var(--theme-font, 'Inter', sans-serif);
+  --font-sans: var(--theme-font, 'Inter Variable', 'Inter', sans-serif);
   --font-mono: ui-monospace, 'SFMono-Regular', 'Fira Code', monospace;
 
   /* Font weights — no app-level weight tokens; standard CSS scale */
@@ -90,12 +90,35 @@
   --border-radius-xl: 12px;
   --border-radius-full: 9999px;
 
-  /* Border width — matches `tailwind.config.js`'s `outlineWidth.DEFAULT` */
+  /* Border width — matches the bare `outline` utility (1px in Tailwind v4) */
   --border-width-regular: 1px;
 
-  /* Shadows — see design.md D18 for why colors are inlined here. */
-  --shadow-hairline: 0 1px 4px 0 #2764d933, 0 1px 2px 0 #161b2d08;
-  --shadow-sm: 0 8px 10px 0 #2764d914;
-  --shadow-md: 0 8px 24px 0 #2764d90f;
-  --shadow-lg: 0 8px 44px 0 #2764d914;
+  /* Style extensions: sent to apps as `styleExtensions.variables`, named `--mcp-ext-<name>` here and `--<name>` on the wire. */
+  --mcp-ext-button-radius: var(--radius-control, 9999px);
+  --mcp-ext-button-radius-small: var(--radius-control-small, 9999px);
+  --mcp-ext-button-primary-gradient-start: var(--bg-gradient-1, #1d4ed8);
+  --mcp-ext-button-primary-gradient-end: var(--bg-gradient-2, #885df2);
+  --mcp-ext-button-primary-gradient-hover-start: var(
+    --bg-gradient-1-hover,
+    #6785fb
+  );
+  --mcp-ext-button-primary-gradient-hover-end: var(
+    --bg-gradient-2-hover,
+    #885df2
+  );
+  --mcp-ext-button-primary-gradient-active-start: var(
+    --bg-gradient-1-active,
+    #1d4ed8
+  );
+  --mcp-ext-button-primary-gradient-active-end: var(
+    --bg-gradient-2-active,
+    #7c3aed
+  );
+  --mcp-ext-button-primary-text: var(--text-control-permanent, #fcfcfc);
+
+  /* Shadows — see `openspec/changes/archive/2026-09-30-mcp-apps-support/design.md` D18 for why colors are inlined here. */
+  --shadow-hairline: 0 0 8px 1px #2764d933;
+  --shadow-sm: 4px 9px 16px 1px #2764d90f, 0 -2px 4px 2px #2764d90a;
+  --shadow-md: 0 10px 30px 9px #2764d90f, 0 0 8px 2px #2764d90a;
+  --shadow-lg: 1px 10px 25px 12px #2764d914;
 }

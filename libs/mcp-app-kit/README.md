@@ -16,7 +16,7 @@ or the testing layer, and the React layer imports nothing from Vite. ESLint
 enforces this.
 
 `@epam/ai-dial-ui-kit` is an optional peer dependency
-(`>=0.16.0-dev.46 <0.17.0`): only an app that uses ui-kit needs it.
+(`>=0.16.0-dev.46 <0.18.0`): only an app that uses ui-kit needs it.
 `host-tokens.css` and `ui-kit-overrides.css` target the ui-kit 2.0 variables
 and classes.
 
@@ -25,7 +25,7 @@ and classes.
 | Import                                                                 | Contents                                                                                                                                                                                                                                                                                |
 | ---------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `@epam/ai-dial-mcp-app-kit`                                            | Framework-free core: `createMcpApp`, `applyHostContext`, `getStructuredContent`, `getToolError`, `ParseResult`, `McpAppPhase`, `McpAppError`, host helpers.                                                                                                                             |
-| `@epam/ai-dial-mcp-app-kit/react`                                      | `McpAppProvider`, `useMcpApp`, `useHostContext`, `useOpenLink`, `useToolResult`, `ToolResultStatus`.                                                                                                                                                                                    |
+| `@epam/ai-dial-mcp-app-kit/react`                                      | `McpAppProvider`, `useMcpApp`, `useHostContext`, `useOpenLink`, `useCallTool`, `useRequestDisplayMode`, `useToolResult`, `ToolResultStatus`.                                                                                                                                            |
 | `@epam/ai-dial-mcp-app-kit/testing`                                    | `createFakeMcpApp` — an in-memory store for component tests; `MCP_STYLE_VARIABLE_KEYS` — the 76 standard style keys.                                                                                                                                                                    |
 | `@epam/ai-dial-mcp-app-kit/vite`                                       | `mcpAppVite()` plugin list, `mcpAppEndpoint()`, `MCP_APP_PATH` (`/_mcp-app/index.html`).                                                                                                                                                                                                |
 | `@epam/ai-dial-mcp-app-kit/styles/tailwind-theme.css`                  | Tailwind v4 theme: ui-kit 2.0 colour utilities (`bg-layer-raised`, `text-secondary`, `border-secondary`, …) and MCP host typography (`font-*`, `text-xs…lg`, `text-heading-*`) and radius (`rounded-*`) tokens. Import it after `tailwindcss/theme.css` with `theme(reference inline)`. |
@@ -168,9 +168,11 @@ through the variables it sends; there is no host detection.
   - radii: `--radius-control` ← `--button-radius`, else `--border-radius-md`;
     small ← `--button-radius-small`, else `--border-radius-sm`;
     `--mcp-card-radius` ← `--border-radius-xl`.
-- **Badge tones:** `.mcp-tone-success|warning|danger` re-point a filled
-  `Badge`'s colour at the host's semantic tone. Put the class on the badge,
-  never on a container — the `Avatar` shares the same palette.
+- **Badge tones:** `.mcp-tone-info|success|warning|danger` re-point a filled
+  `Badge`'s colour at the host's semantic tone (`BadgeColor.Blue` for info,
+  `Green` for success, `Brown` for warning, `Red` for danger). Put the class on
+  the badge, never on a container — the `Avatar` shares the same palette. The
+  violet and indigo badges have no host tone and keep ui-kit's colours.
 
 The Tailwind theme (`@epam/ai-dial-mcp-app-kit/styles/tailwind-theme.css`)
 exposes the same ui-kit variables and the MCP type and radius tokens as
@@ -251,11 +253,25 @@ npm run dev-host -w @epam/ai-dial-mcp-app-kit
 The harness panel switches the source (dev server, or the built file loaded via
 `srcdoc`), fixture, light/dark theme, host preset (ChatGPT — dark captured
 from the real host, light approximate; Claude-like, approximate; AI DIAL —
-DIAL's D18 values, dark approximate; Reference design — the values a host sends
+DIAL Chat's own theme values through the chat's variable mapping; Reference design — the values a host sends
 to match the reference design, light only; or no variables), display mode,
 width and result delay. It can
 reload the app, resend the tool result or cancel the tool, and logs every
 protocol message; `ui/open-link` requests are highlighted and not navigated.
+
+Every control can also be set from the URL, by its id: `?theme=dark&fixture=closed.json&preset=dial&displayMode=fullscreen&width=720&delay=100&source=built`;
+`panel=0` hides the panel, for a screenshot. The app may ask for a display mode
+(`ui/request-display-mode`): the harness switches to it and resizes the stage.
+A `tools/call` from the app is answered from the loaded fixture. A fixture may
+carry `__answers`, a list of `{ "when": {…}, "result": {…} }`: the `result` of the
+first entry whose `when` keys all equal the call's arguments is the answer (a
+result with `content` is a whole tool result, for example an `isError` one; any
+other is structured content), and `__answers` is not sent to the app as the
+tool result. A call no entry matches gets the fixture itself, whatever the
+tool's name; a fixture that cannot be loaded answers with `isError`. A fixture
+may also carry `__input`, an object added to the arguments of the call that
+opened the app (which otherwise name only the fixture), for an app that reads
+its own call.
 
 ## Host quirks handled
 

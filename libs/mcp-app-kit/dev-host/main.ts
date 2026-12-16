@@ -4,6 +4,7 @@ import {
   type McpUiStyles,
   PostMessageTransport,
 } from '@modelcontextprotocol/ext-apps/app-bridge';
+import { answerFor, inputOf, withoutAnswers } from './answers';
 import { HOST_PRESETS, HostPresetId } from './presets';
 
 declare const __MCP_APP_URL__: string;
@@ -20,6 +21,8 @@ const controls = {
   width: $<HTMLInputElement>('width'),
   delay: $<HTMLInputElement>('delay'),
 };
+const AVAILABLE_MODES: NonNullable<McpUiHostContext['availableDisplayModes']> =
+  ['inline', 'fullscreen', 'pip'];
 const stage = $<HTMLElement>('stage');
 const log = $<HTMLOListElement>('log');
 
@@ -41,7 +44,7 @@ const buildHostContext = (): McpUiHostContext => {
   return {
     theme,
     displayMode: controls.displayMode.value as McpUiHostContext['displayMode'],
-    availableDisplayModes: ['inline'],
+    availableDisplayModes: AVAILABLE_MODES,
     platform: 'web',
     locale: navigator.language,
     containerDimensions: {
@@ -62,14 +65,15 @@ const loadFixture = async (): Promise<unknown> => {
 
 const sendResult = async () => {
   if (!bridge) return;
-  const payload = await loadFixture();
+  const fixture = (await loadFixture()) as Record<string, unknown>;
+  const payload = withoutAnswers(fixture);
   await bridge.sendToolInput({
-    arguments: { fixture: controls.fixture.value },
+    arguments: inputOf(fixture, controls.fixture.value),
   });
   setTimeout(() => {
     void bridge?.sendToolResult({
       content: [{ type: 'text', text: JSON.stringify(payload) }],
-      structuredContent: payload as Record<string, unknown>,
+      structuredContent: payload,
     });
   }, Number(controls.delay.value));
 };
@@ -84,6 +88,7 @@ const mount = async () => {
   frame.style.width = `${controls.width.value}px`;
   stage.replaceChildren(frame);
   stage.dataset.theme = controls.theme.value;
+  stage.dataset.displayMode = controls.displayMode.value;
   iframe = frame;
 
   const transport = new PostMessageTransport(
@@ -105,7 +110,7 @@ const mount = async () => {
   const next = new AppBridge(
     null,
     { name: 'mcp-app-dev-host', version: '0.0.0' },
-    { openLinks: {} },
+    { openLinks: {}, serverTools: {} },
     { hostContext: buildHostContext() },
   );
   next.onopenlink = async ({ url }) => {
@@ -116,7 +121,32 @@ const mount = async () => {
     if (typeof height === 'number' && iframe)
       iframe.style.height = `${height}px`;
   });
-  next.onrequestdisplaymode = async () => ({ mode: 'inline' });
+  next.onrequestdisplaymode = async ({ mode }) => {
+    if (AVAILABLE_MODES.includes(mode)) {
+      controls.displayMode.value = mode;
+      pushHostContext();
+    }
+    return {
+      mode: controls.displayMode.value as (typeof AVAILABLE_MODES)[number],
+    };
+  };
+  next.oncalltool = async (params) => {
+    addLog('tool call answered from the fixture (whatever its name):', params);
+    try {
+      const fixture = (await loadFixture()) as Record<string, unknown>;
+      return answerFor(fixture, params.arguments);
+    } catch (error) {
+      return {
+        isError: true,
+        content: [
+          {
+            type: 'text',
+            text: `The dev host could not load the fixture: ${String(error)}`,
+          },
+        ],
+      };
+    }
+  };
   next.onmessage = async () => ({});
   next.addEventListener('initialized', () => {
     void sendResult();
@@ -135,8 +165,29 @@ const mount = async () => {
 
 const pushHostContext = () => {
   stage.dataset.theme = controls.theme.value;
+  stage.dataset.displayMode = controls.displayMode.value;
   if (iframe) iframe.style.width = `${controls.width.value}px`;
   bridge?.setHostContext(buildHostContext());
+};
+
+/**
+ * Applies `?theme=dark&fixture=…` style query parameters to the controls, one
+ * per control id, so a page can be opened (or screenshotted) in a given state.
+ * `panel=0` hides the controls panel.
+ */
+const applyQuery = () => {
+  const query = new URLSearchParams(location.search);
+  for (const [id, el] of Object.entries(controls)) {
+    const value = query.get(id);
+    if (value === null) continue;
+    const isKnown =
+      el instanceof HTMLSelectElement
+        ? [...el.options].some((option) => option.value === value)
+        : Number.isFinite(Number(value)) &&
+          Number(value) >= Number((el as HTMLInputElement).min || 0);
+    if (isKnown) el.value = value;
+  }
+  if (query.get('panel') === '0') document.body.classList.add('bare');
 };
 
 const init = async () => {
@@ -149,6 +200,8 @@ const init = async () => {
   if (fixtures.includes(__MCP_DEFAULT_FIXTURE__)) {
     controls.fixture.value = __MCP_DEFAULT_FIXTURE__;
   }
+
+  applyQuery();
 
   [
     controls.theme,

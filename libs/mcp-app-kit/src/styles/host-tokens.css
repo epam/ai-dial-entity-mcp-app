@@ -42,6 +42,7 @@
   --stroke-success: var(--color-border-success, #007274);
   --stroke-warning: var(--color-border-warning, #eec840);
   --stroke-control-disable-primary: var(--color-border-disabled, #848e9c);
+  --stroke-focus: var(--color-ring-primary, #161b2d);
   --stroke-focus-black: var(--color-ring-primary, #161b2d);
   --stroke-accent-focus: var(--color-ring-secondary, #6785fb);
   --theme-font: var(--font-sans, Inter, system-ui, sans-serif);
@@ -75,6 +76,7 @@
   --stroke-success: var(--color-border-success, #37babc);
   --stroke-warning: var(--color-border-warning, #eec840);
   --stroke-control-disable-primary: var(--color-border-disabled, #696e7c);
+  --stroke-focus: var(--color-ring-primary, #eef1f7);
   --stroke-focus-black: var(--color-ring-primary, #eef1f7);
   --stroke-accent-focus: var(--color-ring-secondary, #6785fb);
   --theme-font: var(--font-sans, Inter, system-ui, sans-serif);
@@ -109,6 +111,7 @@
     --stroke-success: var(--color-border-success, #37babc);
     --stroke-warning: var(--color-border-warning, #eec840);
     --stroke-control-disable-primary: var(--color-border-disabled, #696e7c);
+    --stroke-focus: var(--color-ring-primary, #eef1f7);
     --stroke-focus-black: var(--color-ring-primary, #eef1f7);
     --stroke-accent-focus: var(--color-ring-secondary, #6785fb);
     --theme-font: var(--font-sans, Inter, system-ui, sans-serif);
@@ -124,6 +127,11 @@ html {
     var(--border-radius-sm, 9999px)
   );
   --mcp-card-radius: var(--border-radius-xl, 20px);
+  --skeleton-shimmer-color: color-mix(
+    in srgb,
+    var(--color-background-primary) 70%,
+    transparent
+  );
   --bg-gradient-1: var(
     --button-primary-gradient-start,
     var(--color-background-inverse)
@@ -201,6 +209,11 @@ html {
     --button-primary-text,
     var(--color-text-inverse, #fcfcfc)
   );
+}
+
+.mcp-tone-info {
+  --bg-visual-blue: var(--color-background-info);
+  --text-visual-blue: var(--color-text-info);
 }
 
 .mcp-tone-success {
