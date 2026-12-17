@@ -123,15 +123,15 @@ const DIAL_TYPE: Tokens = {
 };
 
 const DIAL_FONTS: Tokens = {
-  '--font-sans': 'Inter, sans-serif',
+  '--font-sans': "'Inter Variable', 'Inter', sans-serif",
   '--font-mono': "ui-monospace, 'SFMono-Regular', 'Fira Code', monospace",
 };
 
 const DIAL_SHADOWS: Tokens = {
-  '--shadow-hairline': '0 1px 4px 0 #2764d933, 0 1px 2px 0 #161b2d08',
-  '--shadow-sm': '0 8px 10px 0 #2764d914',
-  '--shadow-md': '0 8px 24px 0 #2764d90f',
-  '--shadow-lg': '0 8px 44px 0 #2764d914',
+  '--shadow-hairline': '0 0 8px 1px #2764d933',
+  '--shadow-sm': '4px 9px 16px 1px #2764d90f, 0 -2px 4px 2px #2764d90a',
+  '--shadow-md': '0 10px 30px 9px #2764d90f, 0 0 8px 2px #2764d90a',
+  '--shadow-lg': '1px 10px 25px 12px #2764d914',
 };
 
 /** Captured from ChatGPT (dark theme) on 2026-10-05 — `styles.variables` only. */
@@ -279,7 +279,10 @@ const CLAUDE_COMMON: Tokens = {
   ...radii('4px', '6px', '8px', '10px', '12px'),
 };
 
-/** DIAL's D18 default (light) values. */
+/**
+ * DIAL Chat's light values: the DIAL theme (`ai-dial-chat-themes` static/config.json at 44c8ea1, 2026-11-17)
+ * passed through the mapping of DIAL Chat's `mcp-app-ui-vars.scss`, so it is what the chat sends.
+ */
 const DIAL_LIGHT: Tokens = {
   ...colors(
     {
@@ -295,7 +298,7 @@ const DIAL_LIGHT: Tokens = {
       disabled: '#dce0e8',
     },
     {
-      primary: '#161b2d',
+      primary: '#1b212d',
       secondary: '#57647a',
       tertiary: '#848e9c',
       inverse: '#fcfcfc',
@@ -304,7 +307,7 @@ const DIAL_LIGHT: Tokens = {
       danger: '#ae2f2f',
       success: '#007274',
       warning: '#7f6300',
-      disabled: '#848e9c',
+      disabled: '#57647a',
     },
     {
       primary: '#57647a',
@@ -319,9 +322,9 @@ const DIAL_LIGHT: Tokens = {
       disabled: '#848e9c',
     },
     {
-      primary: '#161b2d',
+      primary: '#1b212d',
       secondary: '#6785fb',
-      inverse: '#161b2d',
+      inverse: '#1b212d',
       info: '#1d4ed8',
       danger: '#ae2f2f',
       success: '#007274',
@@ -334,53 +337,53 @@ const DIAL_LIGHT: Tokens = {
   ...DIAL_SHADOWS,
 };
 
-/** Approximation: DIAL dark colours; everything else as in light. */
+/** DIAL Chat's dark values, from the same theme and mapping as `DIAL_LIGHT`; everything else as in light. */
 const DIAL_DARK: Tokens = {
   ...DIAL_LIGHT,
   ...colors(
     {
-      primary: '#161b2d',
-      secondary: '#0c101d',
-      tertiary: '#242c42',
-      inverse: '#9fa6bd',
+      primary: '#1b212d',
+      secondary: '#10151e',
+      tertiary: '#242a38',
+      inverse: '#acb3c3',
       ghost: 'transparent',
-      info: '#1c2c47',
-      danger: '#402027',
-      success: '#1d3841',
-      warning: '#3f3d25',
-      disabled: '#242c42',
+      info: '#192948',
+      danger: '#431e20',
+      success: '#16312c',
+      warning: '#37301a',
+      disabled: '#404a5e',
     },
     {
-      primary: '#eef1f7',
-      secondary: '#9fa6bd',
-      tertiary: '#7c8293',
-      inverse: '#0c101d',
-      ghost: '#7c8293',
-      info: '#7da4ff',
+      primary: '#fcfcfc',
+      secondary: '#acb3c3',
+      tertiary: '#848e9c',
+      inverse: '#fcfcfc',
+      ghost: '#848e9c',
+      info: '#6e8af7',
       danger: '#f76464',
-      success: '#37babc',
+      success: '#3ebb8e',
       warning: '#eec840',
-      disabled: '#7c8293',
+      disabled: '#848e9c',
     },
     {
-      primary: '#696e7c',
-      secondary: '#333942',
-      tertiary: '#242c42',
-      inverse: '#696e7c',
+      primary: '#848e9c',
+      secondary: '#404a5e',
+      tertiary: '#2e3647',
+      inverse: '#848e9c',
       ghost: 'transparent',
-      info: '#7da4ff',
+      info: '#6e8af7',
       danger: '#f76464',
-      success: '#37babc',
+      success: '#3ebb8e',
       warning: '#eec840',
-      disabled: '#696e7c',
+      disabled: '#848e9c',
     },
     {
-      primary: '#eef1f7',
-      secondary: '#6785fb',
-      inverse: '#eef1f7',
-      info: '#7da4ff',
+      primary: '#fcfcfc',
+      secondary: '#5976e9',
+      inverse: '#fcfcfc',
+      info: '#6e8af7',
       danger: '#f76464',
-      success: '#37babc',
+      success: '#3ebb8e',
       warning: '#eec840',
     },
   ),
@@ -551,7 +554,7 @@ export const HOST_PRESETS: Record<HostPresetId, HostPreset> = {
     dark: CHATGPT_DARK,
   },
   [HostPresetId.Dial]: {
-    label: 'AI DIAL (D18; dark approximate)',
+    label: 'AI DIAL (DIAL Chat themes)',
     light: DIAL_LIGHT,
     dark: DIAL_DARK,
     styleExtensions: {

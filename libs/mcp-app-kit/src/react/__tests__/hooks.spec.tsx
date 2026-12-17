@@ -6,9 +6,11 @@ import { createFakeMcpApp } from '../../testing';
 import {
   McpAppProvider,
   ToolResultStatus,
+  useCallTool,
   useHostContext,
   useMcpApp,
   useOpenLink,
+  useRequestDisplayMode,
   useToolResult,
 } from '..';
 
@@ -130,6 +132,70 @@ describe('useOpenLink', () => {
       McpAppError,
     );
     expect(app.openedLinks).toEqual([]);
+  });
+});
+
+describe('useCallTool', () => {
+  it('passes the name and arguments to the store and resolves with its result', async () => {
+    const app = createFakeMcpApp();
+    const callTool = vi.fn(async () => ({ structuredContent: { ok: true } }));
+    app.callTool = callTool;
+    const { result } = renderHook(() => useCallTool(), {
+      wrapper: withApp(app),
+    });
+    await expect(result.current('get_file', { path: 'a.md' })).resolves.toEqual(
+      { structuredContent: { ok: true } },
+    );
+    expect(callTool).toHaveBeenCalledWith('get_file', { path: 'a.md' });
+  });
+
+  it('resolves with a failed tool result as it is, for the caller to check', async () => {
+    const failed = { isError: true, content: [{ type: 'text', text: 'down' }] };
+    const app = createFakeMcpApp();
+    app.callTool = async () => failed;
+    const { result } = renderHook(() => useCallTool(), {
+      wrapper: withApp(app),
+    });
+    await expect(result.current('get_file')).resolves.toBe(failed);
+  });
+
+  it('rejects when the host request fails', async () => {
+    const app = createFakeMcpApp();
+    app.callTool = async () => {
+      throw new McpAppError('Host has no tools/call handler');
+    };
+    const { result } = renderHook(() => useCallTool(), {
+      wrapper: withApp(app),
+    });
+    await expect(result.current('get_file')).rejects.toBeInstanceOf(
+      McpAppError,
+    );
+  });
+});
+
+describe('useRequestDisplayMode', () => {
+  it('asks the store for the mode and resolves with the one the host granted', async () => {
+    const app = createFakeMcpApp();
+    const requestDisplayMode = vi.fn(async () => 'inline' as const);
+    app.requestDisplayMode = requestDisplayMode;
+    const { result } = renderHook(() => useRequestDisplayMode(), {
+      wrapper: withApp(app),
+    });
+    await expect(result.current('fullscreen')).resolves.toBe('inline');
+    expect(requestDisplayMode).toHaveBeenCalledWith('fullscreen');
+  });
+
+  it('rejects when the host refuses', async () => {
+    const app = createFakeMcpApp();
+    app.requestDisplayMode = async () => {
+      throw new McpAppError('Host refused the display mode');
+    };
+    const { result } = renderHook(() => useRequestDisplayMode(), {
+      wrapper: withApp(app),
+    });
+    await expect(result.current('fullscreen')).rejects.toBeInstanceOf(
+      McpAppError,
+    );
   });
 });
 

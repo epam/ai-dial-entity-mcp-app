@@ -92,6 +92,7 @@ const derivedBlock = findBlock('html');
 const neutralButtonBlock = findBlock('.dial-kit-neutral-solid-button');
 const primaryButtonBlock = findBlock('.dial-kit-primary-solid-button');
 const toneBlocks = {
+  info: findBlock('.mcp-tone-info'),
   success: findBlock('.mcp-tone-success'),
   warning: findBlock('.mcp-tone-warning'),
   danger: findBlock('.mcp-tone-danger'),
@@ -122,7 +123,7 @@ describe('host-tokens.css theme blocks', () => {
   it.each(Object.entries(themeBlocks))(
     '%s gives every var() a fallback and reads only MCP variables',
     (_, block) => {
-      expect(block.length).toBe(30);
+      expect(block.length).toBe(31);
       block.forEach(({ name, value }) => {
         expect(value, name).not.toMatch(/var\(--[a-z0-9-]+\)/);
         sourcesOf(value).forEach((source) =>
@@ -150,6 +151,17 @@ describe('host-tokens.css theme blocks', () => {
     });
   });
 
+  it('maps the focus ring ui-kit reads (and the name older ui-kit read) to the host ring colour', () => {
+    [lightBlock, darkBlock].forEach((block) => {
+      expect(valueOf(block, '--stroke-focus')).toMatch(
+        /^var\(--color-ring-primary, #[0-9a-f]{6}\)$/,
+      );
+      expect(valueOf(block, '--stroke-focus-black')).toBe(
+        valueOf(block, '--stroke-focus'),
+      );
+    });
+  });
+
   it('no longer sets the 1.0-only variables', () => {
     const removed = [
       '--bg-layer-0',
@@ -164,7 +176,6 @@ describe('host-tokens.css theme blocks', () => {
       '--controls-text-primary-disable',
       '--controls-bg-accent-primary',
       '--stroke-default',
-      '--stroke-focus',
       '--text-accent-primary',
       '--bg-accent-primary-alpha',
       '--stroke-accent-primary',
@@ -241,6 +252,12 @@ describe('theme-independent derivations (html block)', () => {
         `var(--button-primary-gradient-active-${side}, color-mix(in srgb, var(--color-background-inverse) 80%, var(--color-text-inverse, #fff)))`,
       );
     });
+  });
+
+  it('tints the skeleton shimmer from the surface colour, never a fixed white', () => {
+    expect(valueOf(derivedBlock, '--skeleton-shimmer-color')).toBe(
+      'color-mix(in srgb, var(--color-background-primary) 70%, transparent)',
+    );
   });
 
   it('derives the primary glow from the text colour', () => {
@@ -333,6 +350,7 @@ describe('component-scoped derivations', () => {
 
 describe('badge tone classes', () => {
   it.each([
+    ['info', '--bg-visual-blue', '--text-visual-blue'],
     ['success', '--bg-visual-green-2', '--text-visual-green-1'],
     ['warning', '--bg-visual-brown', '--text-visual-brown-2'],
     ['danger', '--bg-visual-red', '--text-visual-red'],
@@ -396,7 +414,6 @@ describe('ui-kit coverage guard', () => {
 
   /** Read by ui-kit but intentionally left to it: shadowed or wrapped by a variable we set. */
   const isShadowedByOurs = (name: string) =>
-    name === '--stroke-focus' ||
     name.startsWith('--bg-control-accent-gradient-') ||
     name.startsWith('--tw-');
 

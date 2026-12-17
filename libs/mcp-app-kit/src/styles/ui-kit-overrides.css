@@ -90,6 +90,24 @@
   font-weight: var(--font-weight-normal, 400);
 }
 
+.dial-code-semi-text {
+  font-size: var(--font-text-sm-size, 14px);
+  line-height: var(--font-text-sm-line-height, 20px);
+  font-weight: var(--font-weight-semibold, 600);
+}
+
+.dial-tiny-code-text {
+  font-size: var(--font-text-xs-size, 12px);
+  line-height: var(--font-text-xs-line-height, 16px);
+  font-weight: var(--font-weight-normal, 400);
+}
+
+.dial-tiny-code-semi-text {
+  font-size: var(--font-text-xs-size, 12px);
+  line-height: var(--font-text-xs-line-height, 16px);
+  font-weight: var(--font-weight-semibold, 600);
+}
+
 .dial-small-semi-text {
   font-size: var(--font-text-sm-size, 14px);
   line-height: var(--font-text-sm-line-height, 20px);
