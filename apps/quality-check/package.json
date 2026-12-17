@@ -24,7 +24,7 @@
     "concurrently": "^9.2.4",
     "@tailwindcss/vite": "^4.3.3",
     "tailwindcss": "^4.3.3",
-    "vite": "^8.3.2",
+    "vite": "^8.4.4",
     "vite-plugin-singlefile": "^2.3.3"
   }
 }
